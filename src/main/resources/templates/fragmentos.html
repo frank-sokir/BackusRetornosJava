@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="cabecera">
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
+    <h1>Backus · Retornos y Stock Crítico</h1>
+    <nav aria-label="Menú principal">
+        <a th:href="@{/}">Panel</a>
+        <a th:href="@{/reportes}">Reportes</a>
+    </nav>
+    <div>
+        <span th:text="${session.usuario.nombreCompleto + ' (' + session.usuario.rol + ')'}">Usuario</span>
+        <button type="button" class="secundario" aria-pressed="false" id="btnLetra"
+                onclick="document.body.classList.toggle('letra-grande');this.setAttribute('aria-pressed',document.body.classList.contains('letra-grande'))">A+ Letra grande</button>
+        <form th:action="@{/logout}" method="post" style="display:inline"><button type="submit" class="secundario">Salir</button></form>
+    </div>
+</header>
+</body>
+</html>

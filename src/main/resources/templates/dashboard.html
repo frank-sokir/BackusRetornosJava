@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel | Backus Retornos</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main id="contenido">
+    <div th:if="${mensaje}" class="msg ok" role="status">
+        <span th:text="${mensaje}"></span>
+        <a th:if="${ultimaRecepcion}" th:href="@{/constancia/{n}(n=${ultimaRecepcion})}">Ver constancia</a>
+    </div>
+    <div th:if="${error}" class="msg err" role="alert" th:text="${error}"></div>
+
+    <section aria-labelledby="t-existencias">
+        <h2 id="t-existencias">Existencias y semáforo de stock (CU06)</h2>
+        <form th:if="${session.usuario.tieneRol('Supervisor','Administrador')}" th:action="@{/centro}" method="post" class="no-imprimir">
+            <label for="idCentroSel">Centro de distribución</label>
+            <select id="idCentroSel" name="idCentro" onchange="this.form.submit()">
+                <option th:each="c : ${centros}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${c.id == idCentro}"></option>
+            </select>
+        </form>
+        <table>
+            <caption class="ayuda">El estado incluye texto e ícono, no solo color.</caption>
+            <thead><tr><th scope="col">Código</th><th scope="col">Artículo</th><th scope="col">Disponible</th><th scope="col">Merma</th><th scope="col">Crítico / Preventivo</th><th scope="col">Estado</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${existencias}">
+                <td th:text="${e.codigoArticulo}"></td>
+                <td th:text="${e.nombreArticulo}"></td>
+                <td><strong th:text="${e.saldoDisponible + ' ' + e.unidadMedida}"></strong></td>
+                <td th:text="${e.saldoMerma}"></td>
+                <td th:text="${e.umbralCritico + ' / ' + e.umbralPreventivo}"></td>
+                <td><span class="semaforo" th:classappend="${e.semaforo.name()}"
+                          th:text="${e.semaforo.icono + ' ' + e.semaforo.name() + ' - ' + e.semaforo.descripcion}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section aria-labelledby="t-alertas">
+        <h2 id="t-alertas">Alertas abiertas (CU09)</h2>
+        <p th:if="${#lists.isEmpty(alertas)}">No hay alertas abiertas.</p>
+        <table th:unless="${#lists.isEmpty(alertas)}">
+            <thead><tr><th scope="col">Nivel</th><th scope="col">Artículo</th><th scope="col">Saldo</th><th scope="col">Umbrales</th><th scope="col">Apertura</th></tr></thead>
+            <tbody><tr th:each="a : ${alertas}">
+                <td><span class="semaforo" th:classappend="${a.nivel_alerta}" th:text="${a.nivel_alerta}"></span></td>
+                <td th:text="${a.nombre_articulo}"></td>
+                <td th:text="${a.saldo_disponible + ' ' + a.unidad_medida}"></td>
+                <td th:text="${a.umbral_critico + ' / ' + a.umbral_preventivo}"></td>
+                <td th:text="${a.fecha_apertura}"></td>
+            </tr></tbody>
+        </table>
+    </section>
+
+    <section id="recepcion" aria-labelledby="t-recepcion" th:if="${session.usuario.tieneRol('Recepcionista','Supervisor','Administrador')}">
+        <h2 id="t-recepcion">Registrar recepción de envases (CU04)</h2>
+        <form th:action="@{/recepcion}" method="post">
+            <div class="grid">
+                <p><label for="numeroGuia">N.° de guía</label><input id="numeroGuia" name="numeroGuia" required maxlength="30"></p>
+                <p><label for="placaCamion">Placa del camión</label><input id="placaCamion" name="placaCamion" required maxlength="15"></p>
+                <p><label for="idTransportista">Transportista</label>
+                    <select id="idTransportista" name="idTransportista"><option th:each="t : ${transportistas}" th:value="${t.id}" th:text="${t.nombre}"></option></select></p>
+                <p><label for="idArticuloR">Artículo</label>
+                    <select id="idArticuloR" name="idArticulo"><option th:each="a : ${articulos}" th:value="${a.id}" th:text="${a.codigo + ' - ' + a.nombre}"></option></select></p>
+                <p><label for="cantidadDeclarada">Cantidad declarada en guía</label><input id="cantidadDeclarada" name="cantidadDeclarada" type="number" min="0" required></p>
+                <p><label for="cantidadUtil">Cantidad útil</label><input id="cantidadUtil" name="cantidadUtil" type="number" min="0" required></p>
+                <p><label for="cantidadDanada">Cantidad dañada (merma)</label><input id="cantidadDanada" name="cantidadDanada" type="number" min="0" value="0" required></p>
+            </div>
+            <p><label for="observacion">Observación</label>
+                <textarea id="observacion" name="observacion" rows="2" aria-describedby="ayudaObs"></textarea>
+                <span id="ayudaObs" class="ayuda">Obligatoria si útil + dañada no coincide con lo declarado.</span></p>
+            <button type="submit">Confirmar recepción</button>
+        </form>
+        <h3>Últimas recepciones</h3>
+        <table>
+            <thead><tr><th scope="col">Recepción</th><th scope="col">Guía</th><th scope="col">Artículo</th><th scope="col">Útil</th><th scope="col">Dañada</th><th scope="col">Constancia</th></tr></thead>
+            <tbody><tr th:each="r : ${recepciones}">
+                <td th:text="${r.numero_recepcion}"></td><td th:text="${r.numero_guia}"></td><td th:text="${r.nombre_articulo}"></td>
+                <td th:text="${r.cantidad_util}"></td><td th:text="${r.cantidad_danada}"></td>
+                <td><a th:href="@{/constancia/{n}(n=${r.numero_recepcion})}" th:aria-label="${'Constancia de ' + r.numero_recepcion}">Ver</a></td>
+            </tr></tbody>
+        </table>
+    </section>
+
+    <section id="despacho" aria-labelledby="t-despacho" th:if="${session.usuario.tieneRol('Operario','Supervisor','Administrador')}">
+        <h2 id="t-despacho">Registrar despacho a planta (CU07)</h2>
+        <form th:action="@{/despacho}" method="post">
+            <div class="grid">
+                <p><label for="destino">Destino</label><input id="destino" name="destino" value="Planta Ate - Lima" required></p>
+                <p><label for="idArticuloD">Artículo</label>
+                    <select id="idArticuloD" name="idArticulo"><option th:each="a : ${articulos}" th:value="${a.id}" th:text="${a.codigo + ' - ' + a.nombre}"></option></select></p>
+                <p><label for="cantidadSalida">Cantidad a despachar</label><input id="cantidadSalida" name="cantidadSalida" type="number" min="1" required></p>
+            </div>
+            <button type="submit">Confirmar despacho</button>
+        </form>
+    </section>
+
+    <section id="umbrales" aria-labelledby="t-umbrales" th:if="${session.usuario.tieneRol('Supervisor','Administrador')}">
+        <h2 id="t-umbrales">Configurar umbrales (CU08)</h2>
+        <form th:action="@{/umbrales}" method="post">
+            <div class="grid">
+                <p><label for="idArticuloU">Artículo</label>
+                    <select id="idArticuloU" name="idArticulo"><option th:each="a : ${articulos}" th:value="${a.id}" th:text="${a.codigo + ' - ' + a.nombre}"></option></select></p>
+                <p><label for="critico">Umbral crítico</label><input id="critico" name="critico" type="number" min="0" required></p>
+                <p><label for="preventivo">Umbral preventivo</label><input id="preventivo" name="preventivo" type="number" min="1" required></p>
+            </div>
+            <button type="submit">Guardar umbrales</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

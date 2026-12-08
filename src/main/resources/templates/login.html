@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingreso | Backus Retornos</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<main>
+    <section class="login" aria-labelledby="titulo">
+        <h1 id="titulo">Sistema de Retornos y Stock Crítico - Backus</h1>
+        <p class="ayuda">Ingrese con su usuario asignado. (Demo: admin, gperez, recep01, oper01 · clave 123456)</p>
+        <div th:if="${error}" class="msg err" role="alert" th:text="${error}"></div>
+        <form method="post" th:action="@{/login}">
+            <p><label for="login">Usuario</label><input id="login" name="login" autocomplete="username" required autofocus></p>
+            <p><label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
+            <button type="submit">Ingresar</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

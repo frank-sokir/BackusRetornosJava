@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><title th:text="${'Constancia ' + numero}">Constancia</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<main id="contenido">
+    <section>
+        <h1 th:text="${'Constancia de recepción ' + numero}"></h1>
+        <p><strong>Guía:</strong> <span th:text="${rec.numero_guia}"></span> · <strong>Placa:</strong> <span th:text="${rec.placa_camion}"></span></p>
+        <p><strong>Centro:</strong> <span th:text="${rec.nombre_centro}"></span> · <strong>Transportista:</strong> <span th:text="${rec.nombre_transportista}"></span></p>
+        <p><strong>Fecha:</strong> <span th:text="${rec.fecha_recepcion}"></span> · <strong>Responsable:</strong> <span th:text="${rec.responsable}"></span></p>
+        <table>
+            <thead><tr><th scope="col">Artículo</th><th scope="col">Declarada</th><th scope="col">Útil</th><th scope="col">Dañada</th><th scope="col">Observación</th></tr></thead>
+            <tbody><tr>
+                <td th:text="${rec.nombre_articulo}"></td><td th:text="${rec.cantidad_declarada}"></td>
+                <td th:text="${rec.cantidad_util}"></td><td th:text="${rec.cantidad_danada}"></td><td th:text="${rec.observacion}"></td>
+            </tr></tbody>
+        </table>
+        <p style="margin-top:48px">______________________ &nbsp;&nbsp;&nbsp;&nbsp; ______________________<br>Recepcionista &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Transportista</p>
+        <p class="no-imprimir"><button onclick="window.print()">Imprimir / Guardar como PDF</button> <a class="boton" th:href="@{/}">Volver</a></p>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+/* Paleta con contraste AA (WCAG 2.1); foco visible para navegación con teclado */
+:root { --azul:#0b2545; --fondo:#f4f6f9; --texto:#1b1f24; --rojo:#b42318; --ambar:#8a5a00; --verde:#146c43; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "Segoe UI", Arial, sans-serif; font-size:16px; background:var(--fondo); color:var(--texto); line-height:1.5; }
+body.letra-grande { font-size:20px; }
+.saltar { position:absolute; left:-999px; } .saltar:focus { left:8px; top:8px; background:#fff; padding:8px; z-index:9; }
+header { background:var(--azul); color:#fff; padding:12px 24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+header h1 { font-size:1.2em; margin:0; }
+nav a, header a { color:#fff; margin-right:16px; }
+main { max-width:1150px; margin:auto; padding:16px; }
+section { background:#fff; border-radius:8px; padding:16px 20px; margin-bottom:20px; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+h2 { font-size:1.15em; margin-top:0; color:var(--azul); }
+table { width:100%; border-collapse:collapse; } th, td { border:1px solid #cfd6df; padding:8px; text-align:left; }
+th { background:#e8edf3; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+label { display:block; font-weight:600; margin-bottom:4px; }
+input, select, textarea { width:100%; padding:10px; font-size:1em; border:2px solid #8a96a3; border-radius:6px; }
+button, .boton { background:var(--azul); color:#fff; border:0; padding:12px 18px; font-size:1em; border-radius:6px; cursor:pointer; text-decoration:none; display:inline-block; }
+button.secundario { background:#495057; }
+:focus-visible { outline:3px solid #f0b400; outline-offset:2px; }
+.ROJO { background:var(--rojo); color:#fff; } .AMARILLO { background:#ffd24d; color:#3d2a00; } .VERDE { background:var(--verde); color:#fff; }
+.semaforo { padding:4px 10px; border-radius:20px; font-weight:700; white-space:nowrap; }
+.msg { padding:12px; border-radius:6px; margin-bottom:16px; font-weight:600; }
+.ok { background:#d1e7dd; color:#0f5132; } .err { background:#f8d7da; color:#842029; }
+.ayuda { font-size:.9em; color:#495057; }
+.login { max-width:420px; margin:60px auto; }
+@media print { header, nav, .no-imprimir { display:none; } section { box-shadow:none; } }

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reportes | Backus Retornos</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<header th:replace="~{fragmentos :: cabecera}"></header>
+<main id="contenido">
+    <section aria-labelledby="t-rep">
+        <h2 id="t-rep">Reporte de movimientos (CU10)</h2>
+        <div th:if="${error}" class="msg err" role="alert" th:text="${error}"></div>
+        <form method="get" th:action="@{/reportes}" class="grid no-imprimir">
+            <p><label for="desde">Desde</label><input id="desde" type="date" name="desde" th:value="${desde}"></p>
+            <p><label for="hasta">Hasta</label><input id="hasta" type="date" name="hasta" th:value="${hasta}"></p>
+            <p style="align-self:end"><button type="submit">Consultar</button>
+               <a class="boton" th:href="@{/reportes/csv(desde=${desde},hasta=${hasta})}">Exportar CSV</a>
+               <button type="button" class="secundario" onclick="window.print()">PDF</button></p>
+        </form>
+        <p th:if="${#lists.isEmpty(filas)}">Sin movimientos en el rango seleccionado.</p>
+        <table th:unless="${#lists.isEmpty(filas)}">
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Operación</th><th scope="col">Artículo</th><th scope="col">Variación</th><th scope="col">Responsable</th></tr></thead>
+            <tbody><tr th:each="f : ${filas}">
+                <td th:text="${f.fecha_movimiento}"></td><td th:text="${f.tipo_operacion}"></td>
+                <td th:text="${f.codigo_articulo + ' - ' + f.nombre_articulo}"></td>
+                <td th:text="${f.variacion_saldo + ' ' + f.unidad_medida}"></td><td th:text="${f.responsable}"></td>
+            </tr></tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>
